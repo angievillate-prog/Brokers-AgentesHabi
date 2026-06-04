@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 6 — Registro en Plataforma · Agentes Habi</title>
+<style>
+  :root{--bg-deep:#0D0520;--bg-dark:#160A2E;--bg-mid:#2D1060;--purple:#7C3AED;--purple-lg:#9D5FF5;--lavender:#C4B5FD;--lavender-lt:#EDE9FE;--white:#FFFFFF;--gray:#A78BFA;--border:rgba(124,58,237,0.25);--glass:rgba(255,255,255,0.05);--glass-b:rgba(255,255,255,0.10);--accent:#F5D547;--success:#34D399;--danger:#F87171;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg-deep);color:var(--white);font-size:16px;line-height:1.6;min-height:100vh;}
+  body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+  body::before{width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.35) 0%,transparent 70%);top:-100px;left:-100px;}
+  body::after{width:500px;height:500px;background:radial-gradient(circle,rgba(157,95,245,0.25) 0%,transparent 70%);bottom:0;right:-80px;}
+  .topbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);background:rgba(13,5,32,0.85);border-bottom:1px solid var(--border);padding:12px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-ah{font-size:22px;font-weight:900;color:var(--white);letter-spacing:-1px;}
+  .logo-ah span{color:var(--purple-lg);}
+  .logo-tag{font-size:11px;color:var(--gray);letter-spacing:2px;text-transform:uppercase;}
+  .phase-pill{background:linear-gradient(90deg,var(--purple),var(--purple-lg));color:white;font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;}
+  .prog-wrap{position:sticky;top:53px;z-index:99;background:rgba(13,5,32,0.85);backdrop-filter:blur(20px);padding:8px 32px 12px;border-bottom:1px solid var(--border);}
+  .prog-info{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-bottom:6px;}
+  .prog-bar{height:3px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--purple-lg));border-radius:3px;transition:width .5s ease;width:0%;}
+  .hero{position:relative;z-index:1;padding:64px 32px 56px;text-align:center;overflow:hidden;}
+  .hero-orb{position:absolute;width:480px;height:480px;background:radial-gradient(circle at center,rgba(124,58,237,0.4) 0%,transparent 65%);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;}
+  .hero-orb-ring{position:absolute;width:380px;height:380px;border:1px solid rgba(196,181,253,0.15);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;}
+  .hero>*{position:relative;z-index:1;}
+  .hero-tagline{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:16px;}
+  .module-pill{display:inline-block;border:1px solid var(--border);background:var(--glass);color:var(--lavender);font-size:12px;font-weight:700;padding:5px 16px;border-radius:20px;margin-bottom:20px;letter-spacing:1px;text-transform:uppercase;}
+  .hero h1{font-size:clamp(32px,6vw,56px);font-weight:900;line-height:1.05;margin-bottom:18px;letter-spacing:-1px;}
+  .violet{color:var(--purple-lg);}
+  .hero-sub{font-size:18px;color:var(--lavender);max-width:560px;margin:0 auto 32px;line-height:1.6;}
+  .hero-chips{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--border);padding:7px 16px;border-radius:20px;font-size:13px;color:var(--lavender-lt);}
+  .obj-strip{position:relative;z-index:1;background:linear-gradient(90deg,var(--purple),var(--purple-lg));padding:16px 32px;text-align:center;font-size:15px;font-weight:600;}
+  .obj-strip em{color:var(--accent);font-style:normal;}
+  .tab-nav{position:sticky;top:88px;z-index:98;background:rgba(13,5,32,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 20px;gap:2px;scrollbar-width:none;}
+  .tab-nav::-webkit-scrollbar{display:none;}
+  .tab-btn{white-space:nowrap;padding:14px 16px;background:none;border:none;border-bottom:3px solid transparent;font-size:13px;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s;margin-bottom:-1px;}
+  .tab-btn:hover{color:var(--lavender);}
+  .tab-btn.active{color:var(--purple-lg);border-bottom-color:var(--purple-lg);}
+  .main{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:36px 24px 100px;}
+  .section{display:none;animation:fadeUp .4s ease;}
+  .section.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .sec-title{font-size:28px;font-weight:900;margin-bottom:8px;letter-spacing:-.5px;}
+  .hl{color:var(--purple-lg);}
+  .sec-lead{font-size:16px;color:var(--lavender);margin-bottom:28px;padding-left:14px;border-left:3px solid var(--purple);line-height:1.6;}
+  .card{background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(12px);border-radius:16px;padding:24px 28px;margin-bottom:20px;}
+  .rule-box{background:linear-gradient(135deg,var(--purple),var(--purple-lg));border-radius:16px;padding:24px 32px;text-align:center;margin:24px 0;box-shadow:0 8px 32px rgba(124,58,237,0.4);}
+  .rule-box p{font-size:20px;font-weight:800;line-height:1.5;}
+  .rule-box em{color:var(--accent);font-style:normal;}
+  .alert{display:flex;gap:14px;align-items:flex-start;background:rgba(245,213,71,0.1);border:1px solid rgba(245,213,71,0.3);border-left:4px solid var(--accent);border-radius:12px;padding:16px 20px;margin:16px 0;}
+  .alert-icon{font-size:20px;flex-shrink:0;}
+  .alert-text{font-size:14px;color:#FDE68A;line-height:1.6;}
+  /* PASOS DE ACTIVACIÓN */
+  .paso{display:flex;gap:20px;margin-bottom:24px;align-items:flex-start;}
+  .paso-n{width:44px;height:44px;background:linear-gradient(135deg,var(--purple),var(--purple-lg));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex-shrink:0;box-shadow:0 0 20px rgba(124,58,237,.5);}
+  .paso-body{flex:1;padding-top:4px;}
+  .paso-title{font-size:17px;font-weight:700;margin-bottom:6px;}
+  .paso-desc{font-size:14px;color:var(--lavender);line-height:1.6;}
+  .paso-line{width:2px;height:20px;background:var(--border);margin:4px 0 4px 21px;}
+  /* KYC STEPS */
+  .kyc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0;}
+  .kyc-card{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:20px 16px;text-align:center;transition:all .2s;}
+  .kyc-card:hover{background:var(--glass-b);transform:translateY(-2px);}
+  .kyc-n{font-size:36px;font-weight:900;background:linear-gradient(90deg,var(--purple-lg),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:8px;}
+  .kyc-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px;}
+  .kyc-desc{font-size:13px;color:var(--lavender);line-height:1.5;}
+  .kyc-critical{border-color:var(--accent);background:rgba(245,213,71,0.05);}
+  .kyc-critical .kyc-n{background:linear-gradient(90deg,var(--accent),#F5A623);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  /* VISTAS */
+  .vista-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;}
+  .vista-card{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:22px;}
+  .vista-title{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .vista-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:14px;color:var(--lavender);}
+  .vista-item:last-child{border-bottom:none;}
+  .vista-dot{width:6px;height:6px;border-radius:50%;background:var(--purple-lg);flex-shrink:0;margin-top:7px;}
+  /* PRIMEROS PASOS */
+  .primer-paso{display:flex;gap:14px;align-items:flex-start;background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px;transition:all .2s;}
+  .primer-paso:hover{background:var(--glass-b);border-color:var(--purple);}
+  .primer-paso-n{width:32px;height:32px;background:linear-gradient(135deg,var(--purple),var(--purple-lg));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;}
+  .primer-paso-text{font-size:14px;color:var(--lavender);line-height:1.6;padding-top:4px;}
+  /* CELEBRACIÓN */
+  .celebracion{background:linear-gradient(135deg,var(--bg-mid),var(--bg-dark));border:1px solid var(--border);border-radius:24px;padding:40px 32px;text-align:center;margin:24px 0;position:relative;overflow:hidden;}
+  .celebracion::before{content:'🎉';position:absolute;font-size:120px;opacity:.1;top:50%;left:50%;transform:translate(-50%,-50%);}
+  .celebracion h2{font-size:32px;font-weight:900;margin-bottom:12px;background:linear-gradient(90deg,var(--purple-lg),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .celebracion p{font-size:16px;color:var(--lavender);line-height:1.7;max-width:560px;margin:0 auto 20px;}
+  .fases-resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0;}
+  .fase-chip{background:rgba(124,58,237,0.15);border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-align:center;}
+  .fase-chip-n{font-size:11px;font-weight:800;color:var(--purple-lg);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .fase-chip-t{font-size:13px;color:var(--lavender-lt);font-weight:600;}
+  /* QUIZ */
+  .quiz-q{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin-bottom:20px;}
+  .quiz-q-num{font-size:11px;font-weight:800;color:var(--purple-lg);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+  .quiz-q-text{font-size:16px;font-weight:600;margin-bottom:18px;line-height:1.6;color:var(--lavender-lt);}
+  .quiz-opts{display:flex;flex-direction:column;gap:10px;}
+  .quiz-opt{display:flex;align-items:center;gap:12px;padding:13px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;font-size:14px;color:var(--lavender);background:var(--glass);}
+  .quiz-opt:hover{border-color:var(--purple);color:var(--white);background:var(--glass-b);}
+  .quiz-opt.correct{border-color:var(--success);background:rgba(52,211,153,0.1);color:var(--success);}
+  .quiz-opt.wrong{border-color:var(--danger);background:rgba(248,113,113,0.1);color:var(--danger);}
+  .opt-lt{width:28px;height:28px;border:1px solid rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;color:var(--gray);}
+  .quiz-opt.correct .opt-lt{border-color:var(--success);background:var(--success);color:var(--bg-deep);}
+  .quiz-opt.wrong .opt-lt{border-color:var(--danger);background:var(--danger);color:var(--bg-deep);}
+  .quiz-fb{display:none;margin-top:14px;padding:13px 16px;border-radius:10px;font-size:14px;line-height:1.6;}
+  .quiz-fb.show{display:block;animation:fadeUp .3s ease;}
+  .quiz-fb.correct{background:rgba(52,211,153,0.1);color:#6EE7B7;border-left:4px solid var(--success);}
+  .quiz-fb.wrong{background:rgba(248,113,113,0.1);color:#FCA5A5;border-left:4px solid var(--danger);}
+  .score-box{display:none;background:linear-gradient(135deg,var(--bg-mid),var(--bg-dark));border:1px solid var(--border);border-radius:24px;padding:40px;text-align:center;margin-top:28px;}
+  .score-box.show{display:block;animation:fadeUp .5s ease;}
+  .score-num{font-size:72px;font-weight:900;background:linear-gradient(90deg,var(--purple-lg),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+  .score-lbl{font-size:14px;color:var(--gray);margin-top:8px;}
+  .score-msg{font-size:20px;font-weight:700;color:var(--lavender-lt);margin-top:20px;line-height:1.5;}
+  .nav-btns{display:flex;justify-content:space-between;margin-top:40px;gap:12px;}
+  .btn{padding:13px 28px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;border:none;transition:all .2s;}
+  .btn-prev{background:var(--glass);color:var(--lavender);border:1px solid var(--border);}
+  .btn-prev:hover{border-color:var(--purple);color:var(--white);}
+  .btn-next{background:linear-gradient(90deg,var(--purple),var(--purple-lg));color:white;box-shadow:0 4px 20px rgba(124,58,237,0.4);}
+  .btn-next:hover{transform:translateY(-2px);}
+  .btn:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none;}
+  .script-toggle{position:fixed;bottom:24px;right:24px;background:var(--bg-mid);border:1px solid var(--purple);color:var(--lavender-lt);border-radius:50px;padding:11px 20px;font-size:13px;font-weight:700;cursor:pointer;z-index:200;transition:all .2s;backdrop-filter:blur(12px);}
+  .script-toggle:hover{background:var(--purple);color:white;}
+  .script-panel{display:none;position:fixed;bottom:72px;right:24px;width:360px;max-height:420px;overflow-y:auto;background:rgba(22,10,46,0.95);border:1px solid var(--border);border-radius:16px;padding:20px;z-index:199;backdrop-filter:blur(20px);}
+  .script-panel.show{display:block;animation:fadeUp .3s ease;}
+  .script-panel h4{color:var(--purple-lg);font-size:12px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;}
+  .script-panel p{color:var(--lavender);font-size:13px;line-height:1.75;margin-bottom:12px;}
+  .t{color:var(--accent);font-size:11px;font-weight:700;display:block;margin-bottom:2px;}
+  @media(max-width:600px){.topbar,.prog-wrap{padding:10px 16px;}.hero{padding:44px 16px 40px;}.main{padding:24px 16px 80px;}.tab-btn{font-size:12px;padding:12px 10px;}.kyc-grid{grid-template-columns:1fr;}.vista-grid{grid-template-columns:1fr;}.script-panel{width:calc(100vw - 32px);right:16px;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><div class="logo-ah">A<span>H</span></div><div class="logo-tag">Agentes Habi · Universidad</div></div>
+  <div class="phase-pill">Fase 4 · Módulo 2 · Final</div>
+</div>
+<div class="prog-wrap">
+  <div class="prog-info"><span id="prog-label">Sección 1 de 7</span><span id="prog-pct">0%</span></div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+</div>
+<div class="hero">
+  <div class="hero-orb"></div><div class="hero-orb-ring"></div>
+  <div class="hero-tagline">Es simple. Es seguro. Es Habi.</div>
+  <div class="module-pill">Fase 4 · Compliance · Módulo Final</div>
+  <h1>Actívate como<br><span class="violet">Broker Operativo</span></h1>
+  <p class="hero-sub">El último paso del programa. Completa tu registro, activa tu cuenta y empieza a cerrar negocios.</p>
+  <div class="hero-chips"><div class="chip">⏱ 20–30 min</div><div class="chip">✅ Módulo final</div><div class="chip">🚀 Activación inmediata</div></div>
+</div>
+<div class="obj-strip">Objetivo: <em>Completar el KYC 3/3</em> y quedar oficialmente activado como Broker operativo del Programa Agentes Habi.</div>
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="goTo(0)">Intro</button>
+  <button class="tab-btn" onclick="goTo(1)">5 Pasos</button>
+  <button class="tab-btn" onclick="goTo(2)">KYC 3/3</button>
+  <button class="tab-btn" onclick="goTo(3)">Buyer vs Broker</button>
+  <button class="tab-btn" onclick="goTo(4)">Primeros pasos</button>
+  <button class="tab-btn" onclick="goTo(5)">¡Bienvenido!</button>
+  <button class="tab-btn" onclick="goTo(6)">Quiz ✓</button>
+</div>
+<div class="main">
+
+  <!-- 0 INTRO -->
+  <div class="section active" id="sec-0">
+    <div class="sec-title">El <span class="hl">último módulo</span> del programa</div>
+    <p class="sec-lead">Si llegaste hasta acá, ya estás listo para operar. Este módulo es principalmente práctico — vamos a asegurarnos de que todo esté configurado correctamente.</p>
+    <div class="card">
+      <p style="font-size:17px;line-height:1.75;color:var(--lavender-lt);">Para poder <strong style="color:var(--white);">ver el inventario, agendar visitas, subir ofertas y recibir comisiones</strong> necesitas tres cosas completadas:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:10px;font-size:15px;font-weight:600;color:#6EE7B7;">✅ Estar registrado en Habiuniversity por tu Buyer</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:10px;font-size:15px;font-weight:600;color:#6EE7B7;">✅ Tener el KYC 3/3 completo en el portal</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:10px;font-size:15px;font-weight:600;color:#6EE7B7;">✅ Haber completado todos los módulos del programa</div>
+      </div>
+    </div>
+    <div class="alert"><div class="alert-icon">📌</div><div class="alert-text">Este módulo es principalmente práctico. Tu Buyer te acompaña en tiempo real para verificar que todo quede configurado correctamente antes de terminar.</div></div>
+    <div class="nav-btns"><button class="btn btn-prev" disabled>← Anterior</button><button class="btn btn-next" onclick="goTo(1)">Siguiente →</button></div>
+  </div>
+
+  <!-- 1 CINCO PASOS -->
+  <div class="section" id="sec-1">
+    <div class="sec-title">Los <span class="hl">5 pasos</span> de activación</div>
+    <p class="sec-lead">El proceso completo desde el registro hasta tu primera operación.</p>
+
+    <div class="paso"><div class="paso-n">1</div><div class="paso-body"><div class="paso-title">Registro en Habiuniversity</div><div class="paso-desc">Tu Buyer te registra usando el Manual de Registro de Usuarios. Recibes un correo con tus credenciales de acceso a la plataforma formativa.</div></div></div>
+    <div class="paso-line"></div>
+    <div class="paso"><div class="paso-n">2</div><div class="paso-body"><div class="paso-title">KYC 3/3 en el portal</div><div class="paso-desc">Completas los 3 pasos del KYC: perfil, identidad e información de pagos. Sin el paso 3, puedes ver el portal pero no puedes subir ofertas ni recibir comisiones.</div></div></div>
+    <div class="paso-line"></div>
+    <div class="paso"><div class="paso-n">3</div><div class="paso-body"><div class="paso-title">Asignación de cursos</div><div class="paso-desc">Tu Buyer te asigna los módulos del programa formativo en Habiuniversity. Aparecen en tu perfil como estudiante.</div></div></div>
+    <div class="paso-line"></div>
+    <div class="paso"><div class="paso-n">4</div><div class="paso-body"><div class="paso-title">Completar el programa</div><div class="paso-desc">Completas todos los módulos de las 4 fases — incluyendo este. Los quizzes registran tu progreso en el sistema.</div></div></div>
+    <div class="paso-line"></div>
+    <div class="paso"><div class="paso-n">5</div><div class="paso-body"><div class="paso-title">¡Activado como Broker operativo!</div><div class="paso-desc">Puedes ver el inventario completo, agendar visitas, subir ofertas al Negociador Digital y recibir comisiones. Estás listo para cerrar tu primera venta.</div></div></div>
+
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(0)">← Anterior</button><button class="btn btn-next" onclick="goTo(2)">Siguiente →</button></div>
+  </div>
+
+  <!-- 2 KYC -->
+  <div class="section" id="sec-2">
+    <div class="sec-title">El <span class="hl">KYC 3/3</span> en detalle</div>
+    <p class="sec-lead">Know Your Customer — los 3 pasos que debes completar para operar en el portal. El paso 3 es el más crítico.</p>
+    <div class="kyc-grid">
+      <div class="kyc-card">
+        <div class="kyc-n">1</div>
+        <div class="kyc-title">Información de perfil</div>
+        <div class="kyc-desc">Nombre completo, número de teléfono y correo electrónico. Datos básicos de contacto.</div>
+      </div>
+      <div class="kyc-card">
+        <div class="kyc-n">2</div>
+        <div class="kyc-title">Validación de identidad</div>
+        <div class="kyc-desc">Cédula escaneada a color, sin hologramas, con el rostro visible. Ambas caras del documento.</div>
+      </div>
+      <div class="kyc-card kyc-critical">
+        <div class="kyc-n">3</div>
+        <div class="kyc-title">⭐ Información de pagos</div>
+        <div class="kyc-desc">Tu cuenta bancaria donde recibirás las comisiones. Sin este paso, Habi no puede transferirte.</div>
+      </div>
+    </div>
+    <div class="alert"><div class="alert-icon">⚠️</div><div class="alert-text">Sin el <strong>paso 3 del KYC</strong> (información de pagos) puedes navegar el portal pero NO puedes subir ofertas al Negociador Digital ni recibir comisiones. Es el paso más crítico.</div></div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;color:var(--lavender-lt);margin-bottom:14px;">Especificaciones técnicas de la cédula</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--lavender);"><span style="color:var(--success);font-weight:700;">✓</span>Escaneada o fotografiada a <strong style="color:var(--white);">color</strong> — no en blanco y negro</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--lavender);"><span style="color:var(--success);font-weight:700;">✓</span><strong style="color:var(--white);">Sin hologramas</strong> — no uses el escáner con luz brillante que genera reflejos</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--lavender);"><span style="color:var(--success);font-weight:700;">✓</span>El <strong style="color:var(--white);">rostro visible</strong> y sin obstrucciones</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--lavender);"><span style="color:var(--success);font-weight:700;">✓</span><strong style="color:var(--white);">Ambas caras</strong> del documento</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--lavender);"><span style="color:var(--danger);font-weight:700;">✗</span>No uses fotos de fotos ni imágenes borrosas</div>
+      </div>
+    </div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(1)">← Anterior</button><button class="btn btn-next" onclick="goTo(3)">Siguiente →</button></div>
+  </div>
+
+  <!-- 3 VISTAS -->
+  <div class="section" id="sec-3">
+    <div class="sec-title">Buyer vs Broker:<br><span class="hl">vistas en Habiuniversity</span></div>
+    <p class="sec-lead">Hay dos tipos de usuario en la plataforma. Cada uno ve solo lo que le corresponde.</p>
+    <div class="vista-grid">
+      <div class="vista-card">
+        <div class="vista-title"><span style="font-size:20px;">👨‍🏫</span> Buyer — Vista de Profesor</div>
+        <div class="vista-item"><div class="vista-dot"></div>Ve el progreso de todos sus Brokers asignados</div>
+        <div class="vista-item"><div class="vista-dot"></div>Accede a todos los contenidos del programa</div>
+        <div class="vista-item"><div class="vista-dot"></div>Puede registrar nuevos Brokers en la plataforma</div>
+        <div class="vista-item"><div class="vista-dot"></div>Ve si cada Broker completó o no cada módulo</div>
+        <div class="vista-item" style="color:var(--danger);"><div class="vista-dot" style="background:var(--danger);"></div>No puede editar cursos ni crear contenido</div>
+        <div class="vista-item" style="color:var(--danger);"><div class="vista-dot" style="background:var(--danger);"></div>No ve las respuestas individuales de los quizzes</div>
+      </div>
+      <div class="vista-card">
+        <div class="vista-title"><span style="font-size:20px;">🎓</span> Broker — Vista de Estudiante</div>
+        <div class="vista-item"><div class="vista-dot"></div>Ve solo sus cursos asignados</div>
+        <div class="vista-item"><div class="vista-dot"></div>Accede a su propio progreso</div>
+        <div class="vista-item"><div class="vista-dot"></div>Completa módulos y quizzes a su ritmo</div>
+        <div class="vista-item" style="color:var(--danger);"><div class="vista-dot" style="background:var(--danger);"></div>No ve los otros Brokers del equipo</div>
+        <div class="vista-item" style="color:var(--danger);"><div class="vista-dot" style="background:var(--danger);"></div>No ve materiales no asignados</div>
+        <div class="vista-item" style="color:var(--success);"><div class="vista-dot" style="background:var(--success);"></div>Sus respuestas de quiz son privadas — solo ve si completó</div>
+      </div>
+    </div>
+    <div class="alert"><div class="alert-icon">🔒</div><div class="alert-text">Tu Buyer puede ver si completaste o no cada módulo, pero <strong>no puede ver tus respuestas individuales</strong> en los quizzes. Tu desempeño en los ejercicios es privado.</div></div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(2)">← Anterior</button><button class="btn btn-next" onclick="goTo(4)">Siguiente →</button></div>
+  </div>
+
+  <!-- 4 PRIMEROS PASOS -->
+  <div class="section" id="sec-4">
+    <div class="sec-title">Tus primeros <span class="hl">5 pasos</span> como Broker activo</div>
+    <p class="sec-lead">Una vez activado, estos son los primeros movimientos que debes hacer en las próximas 48 horas.</p>
+
+    <div class="primer-paso"><div class="primer-paso-n">1</div><div class="primer-paso-text"><strong style="color:var(--white);">Explora el portal</strong> — Navega el inventario disponible en tu zona. Familiarízate con las fichas técnicas, los precios y los estados de los inmuebles.</div></div>
+    <div class="primer-paso"><div class="primer-paso-n">2</div><div class="primer-paso-text"><strong style="color:var(--white);">Identifica tus primeros 3 inmuebles</strong> — Escoge los apartamentos con los que vas a arrancar. Estúdialos: precio, zona, características, estado.</div></div>
+    <div class="primer-paso"><div class="primer-paso-n">3</div><div class="primer-paso-text"><strong style="color:var(--white);">Define tu plan de consecución</strong> — ¿Con qué canales vas a arrancar? Facebook Ads, Marketplace, tu red personal. Define un presupuesto inicial y un objetivo de leads por semana.</div></div>
+    <div class="primer-paso"><div class="primer-paso-n">4</div><div class="primer-paso-text"><strong style="color:var(--white);">Coordina tu primera visita acompañada</strong> — Tu Buyer siempre acompaña las primeras operaciones. Agenda con él la primera visita para asegurarte de que el proceso esté claro.</div></div>
+    <div class="primer-paso"><div class="primer-paso-n">5</div><div class="primer-paso-text"><strong style="color:var(--white);">Activa tu primer canal de pauta</strong> — Crea tu primera campaña en Facebook Ads o lista tu primer inmueble en Marketplace. El momentum empieza con la primera acción.</div></div>
+
+    <div class="rule-box" style="margin-top:24px;"><p>El primer lead, la primera visita, el primer cierre.<br><em>Todo empieza con la primera acción.</em></p></div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(3)">← Anterior</button><button class="btn btn-next" onclick="goTo(5)">Siguiente →</button></div>
+  </div>
+
+  <!-- 5 CELEBRACIÓN -->
+  <div class="section" id="sec-5">
+    <div class="celebracion">
+      <h2>¡Felicitaciones! 🎉</h2>
+      <p>Completaste el <strong>Programa Agentes Habi Colombia</strong>. Pasaste por las 4 fases y los 6 módulos. Ahora tienes todo lo que necesitas para ser un Broker exitoso.</p>
+    </div>
+    <div style="font-size:16px;font-weight:800;color:var(--lavender-lt);margin-bottom:16px;">Lo que dominaste en el programa:</div>
+    <div class="fases-resumen">
+      <div class="fase-chip"><div class="fase-chip-n">Fase 1 · 2</div><div class="fase-chip-t">Modelo de negocio y portal Habi</div></div>
+      <div class="fase-chip"><div class="fase-chip-n">Fase 3 · Módulo 1</div><div class="fase-chip-t">Perfilamiento y cierre</div></div>
+      <div class="fase-chip"><div class="fase-chip-n">Fase 3 · Módulo 2</div><div class="fase-chip-t">Pauta digital y Facebook Ads</div></div>
+      <div class="fase-chip"><div class="fase-chip-n">Fase 3 · Módulo 3</div><div class="fase-chip-t">Sistema de comisiones</div></div>
+      <div class="fase-chip"><div class="fase-chip-n">Fase 3 · Módulo 4</div><div class="fase-chip-t">Habicredit como herramienta</div></div>
+      <div class="fase-chip"><div class="fase-chip-n">Fase 4 · Módulo 1</div><div class="fase-chip-t">Ciberseguridad y Ley 1581</div></div>
+      <div class="fase-chip"><div class="fase-chip-n">Fase 4 · Módulo 2</div><div class="fase-chip-t">Activación como Broker operativo</div></div>
+    </div>
+    <div style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:16px;padding:24px 28px;margin-top:20px;text-align:center;">
+      <div style="font-size:22px;font-weight:900;color:var(--success);margin-bottom:8px;">Bienvenido al equipo Habi</div>
+      <div style="font-size:15px;color:#6EE7B7;line-height:1.7;">Ya eres un Broker operativo. El resto depende de ti — de cuántos leads consigas, cuántas visitas hagas y cuántos clientes cierres. El sistema está diseñado para que ganes más cada bimestre.</div>
+    </div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(4)">← Anterior</button><button class="btn btn-next" onclick="goTo(6)">Quiz final ✓</button></div>
+  </div>
+
+  <!-- 6 QUIZ -->
+  <div class="section" id="sec-6">
+    <div class="sec-title">Verificación de <span class="hl">aprendizaje</span></div>
+    <p class="sec-lead">5 preguntas finales sobre el proceso de activación.</p>
+
+    <div class="quiz-q" id="q1"><div class="quiz-q-num">Pregunta 1 de 5</div><div class="quiz-q-text">¿Qué sucede si el Broker completa el KYC solo hasta el paso 2 (identidad) y no completa el paso 3 (información de pagos)?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q1','A','wrong')"><div class="opt-lt">A</div>Puede operar normalmente — el paso 3 es opcional.</div><div class="quiz-opt" onclick="answer('q1','B','correct')"><div class="opt-lt">B</div>Puede navegar el portal pero NO puede subir ofertas ni recibir comisiones.</div><div class="quiz-opt" onclick="answer('q1','C','wrong')"><div class="opt-lt">C</div>Su cuenta queda bloqueada completamente.</div><div class="quiz-opt" onclick="answer('q1','D','wrong')"><div class="opt-lt">D</div>Solo puede ver el inventario pero no agendar visitas.</div></div><div class="quiz-fb correct" id="q1-correct">✅ <strong>Correcto.</strong> Sin el paso 3 del KYC, el Broker puede explorar el portal pero no puede subir ofertas al Negociador Digital ni recibir pagos de comisiones.</div><div class="quiz-fb wrong" id="q1-wrong">❌ <strong>Incorrecto.</strong> La respuesta es B. El paso 3 es crítico — sin la información de pagos, Habi no puede transferirte las comisiones ni activarte para subir ofertas.</div></div>
+
+    <div class="quiz-q" id="q2"><div class="quiz-q-num">Pregunta 2 de 5</div><div class="quiz-q-text">¿Cuáles son las especificaciones correctas de la cédula para el KYC paso 2?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q2','A','wrong')"><div class="opt-lt">A</div>Fotografía en blanco y negro, solo el frente de la cédula.</div><div class="quiz-opt" onclick="answer('q2','B','correct')"><div class="opt-lt">B</div>Escaneada a color, sin hologramas, rostro visible, ambas caras.</div><div class="quiz-opt" onclick="answer('q2','C','wrong')"><div class="opt-lt">C</div>Cualquier foto clara sirve — el sistema la procesa automáticamente.</div><div class="quiz-opt" onclick="answer('q2','D','wrong')"><div class="opt-lt">D</div>Solo se acepta el escaneo hecho en una papelería certificada.</div></div><div class="quiz-fb correct" id="q2-correct">✅ <strong>Correcto.</strong> La cédula debe estar a color, sin hologramas, con el rostro visible y con ambas caras. Cumplir estas especificaciones evita rechazos y demoras en la validación.</div><div class="quiz-fb wrong" id="q2-wrong">❌ <strong>Incorrecto.</strong> La respuesta es B. Color, sin hologramas, rostro visible y ambas caras. Incumplir alguna de estas especificaciones genera un rechazo del sistema.</div></div>
+
+    <div class="quiz-q" id="q3"><div class="quiz-q-num">Pregunta 3 de 5</div><div class="quiz-q-text">¿Qué puede ver el Buyer en Habiuniversity sobre el desempeño de sus Brokers?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q3','A','wrong')"><div class="opt-lt">A</div>Puede ver las respuestas individuales de cada quiz.</div><div class="quiz-opt" onclick="answer('q3','B','wrong')"><div class="opt-lt">B</div>No puede ver nada — los datos del Broker son completamente privados.</div><div class="quiz-opt" onclick="answer('q3','C','correct')"><div class="opt-lt">C</div>Puede ver si cada Broker completó o no cada módulo, pero no las respuestas individuales de los quizzes.</div><div class="quiz-opt" onclick="answer('q3','D','wrong')"><div class="opt-lt">D</div>Puede ver el puntaje exacto de cada quiz pero no las respuestas.</div></div><div class="quiz-fb correct" id="q3-correct">✅ <strong>Correcto.</strong> El Buyer ve el progreso (completado/no completado) de cada módulo, pero las respuestas individuales de los quizzes son privadas.</div><div class="quiz-fb wrong" id="q3-wrong">❌ <strong>Incorrecto.</strong> La respuesta es C. El Buyer ve si completaste cada módulo, pero las respuestas de los quizzes son privadas — no puede leerlas.</div></div>
+
+    <div class="quiz-q" id="q4"><div class="quiz-q-num">Pregunta 4 de 5</div><div class="quiz-q-text">¿Cuál de estos es el PRIMER paso del proceso de activación?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q4','A','wrong')"><div class="opt-lt">A</div>Completar el KYC 3/3 en el portal.</div><div class="quiz-opt" onclick="answer('q4','B','correct')"><div class="opt-lt">B</div>El Buyer registra al Broker en Habiuniversity — el Broker recibe sus credenciales por correo.</div><div class="quiz-opt" onclick="answer('q4','C','wrong')"><div class="opt-lt">C</div>Completar todos los módulos del programa formativo.</div><div class="quiz-opt" onclick="answer('q4','D','wrong')"><div class="opt-lt">D</div>Agendar la primera visita con un cliente.</div></div><div class="quiz-fb correct" id="q4-correct">✅ <strong>Correcto.</strong> El primer paso es que el Buyer registre al Broker en Habiuniversity. El Broker no puede auto-registrarse — el proceso lo inicia el Buyer.</div><div class="quiz-fb wrong" id="q4-wrong">❌ <strong>Incorrecto.</strong> La respuesta es B. El proceso de activación empieza cuando el Buyer registra al Broker en Habiuniversity — sin eso, no hay acceso a la plataforma.</div></div>
+
+    <div class="quiz-q" id="q5"><div class="quiz-q-num">Pregunta 5 de 5</div><div class="quiz-q-text">¿Cuál es el primero de los 5 pasos recomendados para las primeras 48 horas como Broker activo?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q5','A','correct')"><div class="opt-lt">A</div>Explorar el portal y familiarizarse con el inventario disponible en su zona.</div><div class="quiz-opt" onclick="answer('q5','B','wrong')"><div class="opt-lt">B</div>Crear de inmediato la primera campaña de Facebook Ads.</div><div class="quiz-opt" onclick="answer('q5','C','wrong')"><div class="opt-lt">C</div>Agendar una visita con el primer cliente que contacte.</div><div class="quiz-opt" onclick="answer('q5','D','wrong')"><div class="opt-lt">D</div>Llamar a toda su red personal para conseguir el primer lead.</div></div><div class="quiz-fb correct" id="q5-correct">✅ <strong>Correcto.</strong> El primer paso es conocer el inventario. No puedes vender lo que no conoces — estudia las fichas, los precios y las zonas antes de hablar con clientes.</div><div class="quiz-fb wrong" id="q5-wrong">❌ <strong>Incorrecto.</strong> La respuesta es A. Antes de prospectar o pautar, debes conocer el inventario disponible. No puedes vender bien lo que no conoces.</div></div>
+
+    <div class="score-box" id="score-box"><div class="score-num" id="score-num">0/5</div><div class="score-lbl">respuestas correctas · Módulo final</div><div class="score-msg" id="score-msg"></div></div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(5)">← Anterior</button><button class="btn btn-next" onclick="resetAll()" style="background:linear-gradient(90deg,#F5D547,#F5A623);color:#160A2E;">↺ Reiniciar módulo</button></div>
+  </div>
+</div>
+
+<button class="script-toggle" onclick="toggleScript()">🎙 Guión de narración</button>
+<div class="script-panel" id="script-panel">
+  <h4>Guión · Módulo 6 — Registro en Plataforma</h4>
+  <p><span class="t">[00:00–00:30]</span>Este es el último módulo del programa. La buena noticia es que si llegaron hasta acá, ya están listos para operar. Este módulo es principalmente práctico — vamos a asegurarnos de que todos queden configurados correctamente.</p>
+  <p><span class="t">[00:30–02:00]</span>El proceso de activación tiene 5 pasos. [mostrar cada paso — leer la descripción de cada uno]</p>
+  <p><span class="t">[02:00–04:00]</span>El KYC 3/3 — los 3 pasos del proceso de validación. El paso 3 es el más crítico. [mostrar las 3 tarjetas — enfatizar el paso 3 y las especificaciones de la cédula]</p>
+  <p><span class="t">[04:00–05:30]</span>En Habiuniversity hay dos tipos de usuarios. [mostrar las dos vistas — Buyer y Broker — y la política de privacidad de quizzes]</p>
+  <p><span class="t">[05:30–07:00]</span>Los primeros 5 pasos después de activarse. [leer cada paso — dar el contexto de por qué ese orden]</p>
+  <p><span class="t">[07:00–08:30]</span>Felicitaciones — completaron el Programa Agentes Habi. [mostrar la sección de celebración — leer el resumen de lo aprendido]</p>
+  <p><span class="t">[08:30–fin]</span>Quiz final de verificación. ¡Adelante — ya son Brokers operativos!</p>
+</div>
+
+<script>
+  const secs=document.querySelectorAll('.section'),tabs=document.querySelectorAll('.tab-btn');
+  let cur=0,scores={},correctCount=0;
+  function goTo(i){secs[cur].classList.remove('active');tabs[cur].classList.remove('active');cur=i;secs[cur].classList.add('active');tabs[cur].classList.add('active');updateProg();window.scrollTo({top:0,behavior:'smooth'});}
+  function updateProg(){const p=Math.round((cur/(secs.length-1))*100);document.getElementById('prog-fill').style.width=p+'%';document.getElementById('prog-pct').textContent=p+'%';document.getElementById('prog-label').textContent='Sección '+(cur+1)+' de '+secs.length;}
+  function answer(qId,choice,result){if(scores[qId])return;scores[qId]=result;const q=document.getElementById(qId);q.querySelectorAll('.quiz-opt').forEach(o=>{o.style.pointerEvents='none';if(o.textContent.trim()[0]===choice)o.classList.add(result);});document.getElementById(qId+'-'+result).classList.add('show');if(result==='correct')correctCount++;if(Object.keys(scores).length===5)showScore();}
+  function showScore(){document.getElementById('score-num').textContent=correctCount+'/5';const m=['Repasa el módulo antes de activarte.','Buen intento — revisa los puntos fallados.','Buen resultado. Revisa lo que fallaste.','¡Casi perfecto! Ya estás listo para operar.','🎉 ¡Perfecto! Estás 100% listo para operar como Broker Habi.'];document.getElementById('score-msg').textContent=m[correctCount]||m[4];document.getElementById('score-box').classList.add('show');}
+  function resetAll(){scores={};correctCount=0;document.querySelectorAll('.quiz-opt').forEach(o=>{o.classList.remove('correct','wrong');o.style.pointerEvents='';});document.querySelectorAll('.quiz-fb').forEach(f=>f.classList.remove('show'));document.getElementById('score-box').classList.remove('show');goTo(0);}
+  function toggleScript(){document.getElementById('script-panel').classList.toggle('show');}
+  updateProg();
+</script>
+</body>
+</html>

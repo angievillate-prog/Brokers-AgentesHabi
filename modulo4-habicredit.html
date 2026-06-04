@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 4 — Habicredit · Agentes Habi</title>
+<style>
+  :root{--bg-deep:#0D0520;--bg-dark:#160A2E;--bg-mid:#2D1060;--purple:#7C3AED;--purple-lg:#9D5FF5;--lavender:#C4B5FD;--lavender-lt:#EDE9FE;--white:#FFFFFF;--gray:#A78BFA;--border:rgba(124,58,237,0.25);--glass:rgba(255,255,255,0.05);--glass-b:rgba(255,255,255,0.10);--accent:#F5D547;--success:#34D399;--danger:#F87171;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg-deep);color:var(--white);font-size:16px;line-height:1.6;min-height:100vh;}
+  body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+  body::before{width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.35) 0%,transparent 70%);top:-100px;left:-100px;}
+  body::after{width:500px;height:500px;background:radial-gradient(circle,rgba(157,95,245,0.25) 0%,transparent 70%);bottom:0;right:-80px;}
+  .topbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);background:rgba(13,5,32,0.85);border-bottom:1px solid var(--border);padding:12px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-ah{font-size:22px;font-weight:900;color:var(--white);letter-spacing:-1px;}
+  .logo-ah span{color:var(--purple-lg);}
+  .logo-tag{font-size:11px;color:var(--gray);letter-spacing:2px;text-transform:uppercase;}
+  .phase-pill{background:linear-gradient(90deg,var(--purple),var(--purple-lg));color:white;font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;}
+  .prog-wrap{position:sticky;top:53px;z-index:99;background:rgba(13,5,32,0.85);backdrop-filter:blur(20px);padding:8px 32px 12px;border-bottom:1px solid var(--border);}
+  .prog-info{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-bottom:6px;}
+  .prog-bar{height:3px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--purple-lg));border-radius:3px;transition:width .5s ease;width:0%;}
+  .hero{position:relative;z-index:1;padding:64px 32px 56px;text-align:center;overflow:hidden;}
+  .hero-orb{position:absolute;width:480px;height:480px;background:radial-gradient(circle at center,rgba(124,58,237,0.4) 0%,transparent 65%);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;}
+  .hero-orb-ring{position:absolute;width:380px;height:380px;border:1px solid rgba(196,181,253,0.15);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;}
+  .hero>*{position:relative;z-index:1;}
+  .hero-tagline{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:16px;}
+  .module-pill{display:inline-block;border:1px solid var(--border);background:var(--glass);color:var(--lavender);font-size:12px;font-weight:700;padding:5px 16px;border-radius:20px;margin-bottom:20px;letter-spacing:1px;text-transform:uppercase;}
+  .hero h1{font-size:clamp(32px,6vw,56px);font-weight:900;line-height:1.05;margin-bottom:18px;letter-spacing:-1px;}
+  .violet{color:var(--purple-lg);}
+  .hero-sub{font-size:18px;color:var(--lavender);max-width:560px;margin:0 auto 32px;line-height:1.6;}
+  .hero-chips{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--border);padding:7px 16px;border-radius:20px;font-size:13px;color:var(--lavender-lt);}
+  .obj-strip{position:relative;z-index:1;background:linear-gradient(90deg,var(--purple),var(--purple-lg));padding:16px 32px;text-align:center;font-size:15px;font-weight:600;}
+  .obj-strip em{color:var(--accent);font-style:normal;}
+  .tab-nav{position:sticky;top:88px;z-index:98;background:rgba(13,5,32,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 20px;gap:2px;scrollbar-width:none;}
+  .tab-nav::-webkit-scrollbar{display:none;}
+  .tab-btn{white-space:nowrap;padding:14px 16px;background:none;border:none;border-bottom:3px solid transparent;font-size:13px;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s;margin-bottom:-1px;}
+  .tab-btn:hover{color:var(--lavender);}
+  .tab-btn.active{color:var(--purple-lg);border-bottom-color:var(--purple-lg);}
+  .main{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:36px 24px 100px;}
+  .section{display:none;animation:fadeUp .4s ease;}
+  .section.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .sec-title{font-size:28px;font-weight:900;margin-bottom:8px;letter-spacing:-.5px;}
+  .hl{color:var(--purple-lg);}
+  .sec-lead{font-size:16px;color:var(--lavender);margin-bottom:28px;padding-left:14px;border-left:3px solid var(--purple);line-height:1.6;}
+  .card{background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(12px);border-radius:16px;padding:24px 28px;margin-bottom:20px;}
+  .rule-box{background:linear-gradient(135deg,var(--purple),var(--purple-lg));border-radius:16px;padding:24px 32px;text-align:center;margin:24px 0;box-shadow:0 8px 32px rgba(124,58,237,0.4);}
+  .rule-box p{font-size:20px;font-weight:800;line-height:1.5;}
+  .rule-box em{color:var(--accent);font-style:normal;}
+  .alert{display:flex;gap:14px;align-items:flex-start;background:rgba(245,213,71,0.1);border:1px solid rgba(245,213,71,0.3);border-left:4px solid var(--accent);border-radius:12px;padding:16px 20px;margin:16px 0;}
+  .alert-icon{font-size:20px;flex-shrink:0;}
+  .alert-text{font-size:14px;color:#FDE68A;line-height:1.6;}
+  /* FRASE */
+  .frase-box{background:linear-gradient(135deg,var(--bg-mid),var(--bg-dark));border:1px solid var(--border);border-radius:20px;padding:28px 32px;margin:24px 0;position:relative;overflow:hidden;}
+  .frase-box::before{content:'"';position:absolute;top:-20px;left:16px;font-size:140px;color:var(--purple);opacity:.2;font-family:Georgia,serif;line-height:1;}
+  .frase-box p{font-size:20px;font-weight:800;line-height:1.5;color:var(--white);position:relative;z-index:1;}
+  .frase-box .label{display:block;margin-top:12px;font-size:13px;color:var(--purple-lg);font-weight:700;letter-spacing:.5px;position:relative;z-index:1;}
+  /* MOMENTOS */
+  .momento-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0;}
+  .momento-card{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:18px;transition:all .2s;}
+  .momento-card:hover{background:var(--glass-b);border-color:var(--purple);transform:translateY(-2px);}
+  .momento-n{font-size:28px;font-weight:900;color:var(--purple-lg);line-height:1;margin-bottom:6px;}
+  .momento-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px;}
+  .momento-desc{font-size:13px;color:var(--lavender);line-height:1.5;}
+  /* PERFILES */
+  .perfil-card{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:22px 26px;margin-bottom:14px;cursor:pointer;transition:all .2s;}
+  .perfil-card:hover{background:var(--glass-b);border-color:var(--purple);}
+  .perfil-header{display:flex;justify-content:space-between;align-items:center;}
+  .perfil-title{font-size:17px;font-weight:700;}
+  .perfil-time{font-size:13px;font-weight:700;padding:4px 12px;border-radius:10px;background:rgba(124,58,237,0.2);color:var(--purple-lg);}
+  .perfil-body{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+  .perfil-body.show{display:block;animation:fadeUp .3s ease;}
+  .perfil-row{display:flex;gap:10px;margin-bottom:8px;font-size:14px;color:var(--lavender);line-height:1.5;}
+  .perfil-row strong{color:var(--white);min-width:110px;flex-shrink:0;}
+  /* CERO GOLES */
+  .cg-step{display:flex;gap:16px;margin-bottom:18px;align-items:flex-start;}
+  .cg-n{width:36px;height:36px;background:linear-gradient(135deg,var(--purple),var(--purple-lg));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0;box-shadow:0 0 16px rgba(124,58,237,.4);}
+  .cg-body{padding-top:4px;}
+  .cg-title{font-size:16px;font-weight:700;margin-bottom:4px;}
+  .cg-text{font-size:14px;color:var(--lavender);line-height:1.6;}
+  /* QUIZ */
+  .quiz-q{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin-bottom:20px;}
+  .quiz-q-num{font-size:11px;font-weight:800;color:var(--purple-lg);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+  .quiz-q-text{font-size:16px;font-weight:600;margin-bottom:18px;line-height:1.6;color:var(--lavender-lt);}
+  .quiz-opts{display:flex;flex-direction:column;gap:10px;}
+  .quiz-opt{display:flex;align-items:center;gap:12px;padding:13px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;font-size:14px;color:var(--lavender);background:var(--glass);}
+  .quiz-opt:hover{border-color:var(--purple);color:var(--white);background:var(--glass-b);}
+  .quiz-opt.correct{border-color:var(--success);background:rgba(52,211,153,0.1);color:var(--success);}
+  .quiz-opt.wrong{border-color:var(--danger);background:rgba(248,113,113,0.1);color:var(--danger);}
+  .opt-lt{width:28px;height:28px;border:1px solid rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;color:var(--gray);}
+  .quiz-opt.correct .opt-lt{border-color:var(--success);background:var(--success);color:var(--bg-deep);}
+  .quiz-opt.wrong .opt-lt{border-color:var(--danger);background:var(--danger);color:var(--bg-deep);}
+  .quiz-fb{display:none;margin-top:14px;padding:13px 16px;border-radius:10px;font-size:14px;line-height:1.6;}
+  .quiz-fb.show{display:block;animation:fadeUp .3s ease;}
+  .quiz-fb.correct{background:rgba(52,211,153,0.1);color:#6EE7B7;border-left:4px solid var(--success);}
+  .quiz-fb.wrong{background:rgba(248,113,113,0.1);color:#FCA5A5;border-left:4px solid var(--danger);}
+  .score-box{display:none;background:linear-gradient(135deg,var(--bg-mid),var(--bg-dark));border:1px solid var(--border);border-radius:24px;padding:40px;text-align:center;margin-top:28px;}
+  .score-box.show{display:block;animation:fadeUp .5s ease;}
+  .score-num{font-size:72px;font-weight:900;background:linear-gradient(90deg,var(--purple-lg),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+  .score-lbl{font-size:14px;color:var(--gray);margin-top:8px;}
+  .score-msg{font-size:20px;font-weight:700;color:var(--lavender-lt);margin-top:20px;line-height:1.5;}
+  .nav-btns{display:flex;justify-content:space-between;margin-top:40px;gap:12px;}
+  .btn{padding:13px 28px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;border:none;transition:all .2s;}
+  .btn-prev{background:var(--glass);color:var(--lavender);border:1px solid var(--border);}
+  .btn-prev:hover{border-color:var(--purple);color:var(--white);}
+  .btn-next{background:linear-gradient(90deg,var(--purple),var(--purple-lg));color:white;box-shadow:0 4px 20px rgba(124,58,237,0.4);}
+  .btn-next:hover{transform:translateY(-2px);}
+  .btn:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none;}
+  .script-toggle{position:fixed;bottom:24px;right:24px;background:var(--bg-mid);border:1px solid var(--purple);color:var(--lavender-lt);border-radius:50px;padding:11px 20px;font-size:13px;font-weight:700;cursor:pointer;z-index:200;transition:all .2s;backdrop-filter:blur(12px);}
+  .script-toggle:hover{background:var(--purple);color:white;}
+  .script-panel{display:none;position:fixed;bottom:72px;right:24px;width:360px;max-height:420px;overflow-y:auto;background:rgba(22,10,46,0.95);border:1px solid var(--border);border-radius:16px;padding:20px;z-index:199;backdrop-filter:blur(20px);}
+  .script-panel.show{display:block;animation:fadeUp .3s ease;}
+  .script-panel h4{color:var(--purple-lg);font-size:12px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;}
+  .script-panel p{color:var(--lavender);font-size:13px;line-height:1.75;margin-bottom:12px;}
+  .t{color:var(--accent);font-size:11px;font-weight:700;display:block;margin-bottom:2px;}
+  @media(max-width:600px){.topbar,.prog-wrap{padding:10px 16px;}.hero{padding:44px 16px 40px;}.main{padding:24px 16px 80px;}.tab-btn{font-size:12px;padding:12px 10px;}.momento-grid{grid-template-columns:1fr 1fr;}.script-panel{width:calc(100vw - 32px);right:16px;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><div class="logo-ah">A<span>H</span></div><div class="logo-tag">Agentes Habi · Universidad</div></div>
+  <div class="phase-pill">Fase 3 · Módulo 4</div>
+</div>
+<div class="prog-wrap">
+  <div class="prog-info"><span id="prog-label">Sección 1 de 7</span><span id="prog-pct">0%</span></div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+</div>
+<div class="hero">
+  <div class="hero-orb"></div><div class="hero-orb-ring"></div>
+  <div class="hero-tagline">Es simple. Es seguro. Es Habi.</div>
+  <div class="module-pill">Fase 3 · Habiuniversity · Módulo 4</div>
+  <h1>Tu arma de cierre:<br><span class="violet">Habicredit</span></h1>
+  <p class="hero-sub">Convierte el crédito hipotecario de bloqueador en tu herramienta más poderosa para cerrar ventas.</p>
+  <div class="hero-chips"><div class="chip">⏱ 35–45 min</div><div class="chip">🏦 8 bancos aliados</div><div class="chip">⚡ 6 semanas vs 6 meses</div></div>
+</div>
+<div class="obj-strip">Objetivo: <em>Usar Habicredit como herramienta de cierre</em> y activar Cero Goles correctamente tras el Separado.</div>
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="goTo(0)">Intro</button>
+  <button class="tab-btn" onclick="goTo(1)">¿Qué es?</button>
+  <button class="tab-btn" onclick="goTo(2)">Cuándo usarlo</button>
+  <button class="tab-btn" onclick="goTo(3)">Cero Goles</button>
+  <button class="tab-btn" onclick="goTo(4)">Perfiles</button>
+  <button class="tab-btn" onclick="goTo(5)">Fuentes</button>
+  <button class="tab-btn" onclick="goTo(6)">Quiz ✓</button>
+</div>
+<div class="main">
+
+  <!-- 0 INTRO -->
+  <div class="section active" id="sec-0">
+    <div class="sec-title">¿Cuántas ventas has perdido<br><span class="hl">por el crédito?</span></div>
+    <p class="sec-lead">"Necesito primero conseguir el crédito." Eso no debería pasar nunca más después de este módulo.</p>
+    <div class="card"><p style="font-size:17px;line-height:1.75;color:var(--lavender-lt);">El crédito es el <strong style="color:var(--white);">principal bloqueador</strong> de ventas inmobiliarias en Colombia. Habicredit existe exactamente para convertirlo en una solución — no en un obstáculo.</p></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;">
+      <div style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:14px;padding:20px;text-align:center;">
+        <div style="font-size:36px;font-weight:900;color:var(--danger);">6 meses</div>
+        <div style="font-size:14px;color:var(--lavender);margin-top:6px;">Proceso tradicional con un banco</div>
+      </div>
+      <div style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:14px;padding:20px;text-align:center;">
+        <div style="font-size:36px;font-weight:900;color:var(--success);">6 semanas</div>
+        <div style="font-size:14px;color:var(--lavender);margin-top:6px;">Con Habicredit — 75% más rápido</div>
+      </div>
+    </div>
+    <div class="nav-btns"><button class="btn btn-prev" disabled>← Anterior</button><button class="btn btn-next" onclick="goTo(1)">Siguiente →</button></div>
+  </div>
+
+  <!-- 1 QUÉ ES -->
+  <div class="section" id="sec-1">
+    <div class="sec-title">¿Qué es <span class="hl">Habicredit</span>?</div>
+    <p class="sec-lead">No es un banco. Es el intermediario especializado de Habi que gestiona todo el proceso de crédito hipotecario para tu cliente.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:20px 0;">
+      <div class="card" style="text-align:center;padding:20px 16px;margin-bottom:0;"><div style="font-size:32px;margin-bottom:8px;">🏦</div><div style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:4px;">8 bancos aliados</div><div style="font-size:12px;color:var(--lavender);">Bancolombia · Davivienda · BBVA · Bogotá · Colpatria · Caja Honor · AV Villas · Ban100</div></div>
+      <div class="card" style="text-align:center;padding:20px 16px;margin-bottom:0;"><div style="font-size:32px;margin-bottom:8px;">⚡</div><div style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:4px;">~6 semanas</div><div style="font-size:12px;color:var(--lavender);">Desde el perfilamiento financiero hasta el desembolso</div></div>
+      <div class="card" style="text-align:center;padding:20px 16px;margin-bottom:0;"><div style="font-size:32px;margin-bottom:8px;">🎁</div><div style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:4px;">Gratis para el cliente</div><div style="font-size:12px;color:var(--lavender);">Sin costo adicional — Habicredit gestiona todo sin cobrarle al comprador</div></div>
+    </div>
+    <div class="frase-box">
+      <p>"Tranquilo, nuestro equipo de Habicredit trabaja con 8 bancos al mismo tiempo. En 6 semanas tienes tu aprobación. Nosotros hacemos todo el proceso — tú solo nos das los documentos."</p>
+      <span class="label">→ Memoriza esta frase. Es tu herramienta de cierre ante cualquier objeción de crédito.</span>
+    </div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(0)">← Anterior</button><button class="btn btn-next" onclick="goTo(2)">Siguiente →</button></div>
+  </div>
+
+  <!-- 2 CUÁNDO -->
+  <div class="section" id="sec-2">
+    <div class="sec-title">4 momentos para <span class="hl">mencionarlo</span></div>
+    <p class="sec-lead">No esperes a que el cliente pregunte por el crédito — tú lo introduces en estos 4 momentos clave.</p>
+    <div class="momento-grid">
+      <div class="momento-card"><div class="momento-n">01</div><div class="momento-title">En el perfilamiento</div><div class="momento-desc">Cuando el cliente menciona que necesita crédito — ahí mismo lo presentas.</div></div>
+      <div class="momento-card"><div class="momento-n">02</div><div class="momento-title">"Primero consigo el crédito"</div><div class="momento-desc">"Hagamos la oferta hoy y arrancamos el crédito al mismo tiempo." No dejes que el crédito sea un bloqueador.</div></div>
+      <div class="momento-card"><div class="momento-n">03</div><div class="momento-title">Tiene pre-aprobado de otro banco</div><div class="momento-desc">No lo rechaces. "Habicredit puede revisar si hay mejores condiciones con los 8 bancos aliados."</div></div>
+      <div class="momento-card"><div class="momento-n">04</div><div class="momento-title">Post-Separado — Cero Goles</div><div class="momento-desc">Inmediatamente después del Separado activas el formulario de Cero Goles ese mismo día.</div></div>
+    </div>
+    <div class="card">
+      <p style="font-size:15px;color:var(--lavender);line-height:1.75;"><strong style="color:var(--white);">Ejemplo de conversación (momento 2):</strong><br><br>Cliente: "Me encantó el apartamento, pero primero necesito que el banco me apruebe."<br><br>Tú: <em style="color:var(--lavender-lt);">"Perfecto — no tienes que esperar. Con Habicredit arrancamos el proceso de crédito hoy mismo, mientras hacemos la oferta. Trabajamos con 8 bancos al tiempo — en 6 semanas tienes tu respuesta. ¿Le damos?"</em></p>
+    </div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(1)">← Anterior</button><button class="btn btn-next" onclick="goTo(3)">Siguiente →</button></div>
+  </div>
+
+  <!-- 3 CERO GOLES -->
+  <div class="section" id="sec-3">
+    <div class="sec-title">Activar <span class="hl">Cero Goles</span></div>
+    <p class="sec-lead">El formulario que activas inmediatamente después del Separado para que Habicredit inicie el proceso de crédito del cliente.</p>
+    <div class="alert"><div class="alert-icon">⚡</div><div class="alert-text"><strong>Crítico:</strong> Debes llenarlo el <strong>mismo día del Separado.</strong> Las fechas de promesa ya están pactadas — cada día que demoras Cero Goles es un día menos para cumplir.</div></div>
+    <div style="margin:20px 0;">
+      <div class="cg-step"><div class="cg-n">1</div><div class="cg-body"><div class="cg-title">Información de ocupación</div><div class="cg-text">Empleado formal, independiente, pensionado o empresario. Esto define qué banco y qué proceso aplica para tu cliente.</div></div></div>
+      <div class="cg-step"><div class="cg-n">2</div><div class="cg-body"><div class="cg-title">Rango de ingresos mensuales</div><div class="cg-text">No necesitas el número exacto — el rango es suficiente para el primer perfilamiento de Habicredit.</div></div></div>
+      <div class="cg-step"><div class="cg-n">3</div><div class="cg-body"><div class="cg-title">Antigüedad en el empleo</div><div class="cg-text">Cuánto tiempo lleva en el trabajo actual. Los bancos lo usan para evaluar estabilidad de ingresos.</div></div></div>
+      <div class="cg-step"><div class="cg-n">4</div><div class="cg-body"><div class="cg-title">Observaciones relevantes</div><div class="cg-text">Si tiene co-deudor, deudas actuales, subsidio Mi Casa Ya, o cualquier dato que ayude al proceso. Entre más info, más rápido van.</div></div></div>
+    </div>
+    <div class="rule-box"><p>Avisa al cliente que <em>Habicredit va a llamarlo.</em><br>Si no espera la llamada, no contesta — y pierden días.</p></div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(2)">← Anterior</button><button class="btn btn-next" onclick="goTo(4)">Siguiente →</button></div>
+  </div>
+
+  <!-- 4 PERFILES -->
+  <div class="section" id="sec-4">
+    <div class="sec-title">4 perfiles de <span class="hl">clientes</span></div>
+    <p class="sec-lead">Haz clic en cada perfil para ver los documentos necesarios, el tiempo de aprobación y tips específicos.</p>
+
+    <div class="perfil-card" onclick="togglePerfil('p1')">
+      <div class="perfil-header"><div class="perfil-title">👔 Empleado formal en nómina</div><div class="perfil-time">3–4 semanas</div></div>
+      <div class="perfil-body" id="p1">
+        <div class="perfil-row"><strong>Documentos:</strong>Cédula · Certificado laboral · 3 últimas nóminas · 3 meses de extractos</div>
+        <div class="perfil-row"><strong>Tiempo:</strong>3 a 4 semanas — el proceso más sencillo y rápido</div>
+        <div class="perfil-row"><strong>Tip Broker:</strong>Si lleva menos de 6 meses en el trabajo actual, necesita presentar también el contrato y el anterior certificado laboral</div>
+      </div>
+    </div>
+
+    <div class="perfil-card" onclick="togglePerfil('p2')">
+      <div class="perfil-header"><div class="perfil-title">💼 Independiente o empresario</div><div class="perfil-time">4–6 semanas</div></div>
+      <div class="perfil-body" id="p2">
+        <div class="perfil-row"><strong>Documentos:</strong>Cédula · RUT · 6 meses de extractos · Declaración de renta (si aplica)</div>
+        <div class="perfil-row"><strong>Tiempo:</strong>4 a 6 semanas — requiere más documentación para demostrar ingresos estables</div>
+        <div class="perfil-row"><strong>Tip Broker:</strong>Los 6 meses de extractos son el documento más importante. Prepara al cliente con tiempo para que los tenga listos</div>
+      </div>
+    </div>
+
+    <div class="perfil-card" onclick="togglePerfil('p3')">
+      <div class="perfil-header"><div class="perfil-title">👴 Pensionado</div><div class="perfil-time">2–3 semanas</div></div>
+      <div class="perfil-body" id="p3">
+        <div class="perfil-row"><strong>Documentos:</strong>Cédula · Resolución de pensión · 3 meses de colilla de pago</div>
+        <div class="perfil-row"><strong>Tiempo:</strong>2 a 3 semanas — el proceso más rápido. Los bancos adoran el ingreso fijo de una pensión</div>
+        <div class="perfil-row"><strong>Tip Broker:</strong>Si el pensionado tiene entre 65 y 70 años, algunos bancos limitan el plazo del crédito. Habicredit lo evalúa caso a caso</div>
+      </div>
+    </div>
+
+    <div class="perfil-card" onclick="togglePerfil('p4')">
+      <div class="perfil-header"><div class="perfil-title">⚠️ Cliente con deudas activas</div><div class="perfil-time">Variable</div></div>
+      <div class="perfil-body" id="p4">
+        <div class="perfil-row"><strong>¿Puede calificar?</strong>Sí — si sus ingresos son suficientes y las deudas no superan el 30–35% del ingreso mensual</div>
+        <div class="perfil-row"><strong>Tip Broker:</strong>No lo descartes de entrada. Habicredit hace el análisis — deja que ellos digan si califica o no</div>
+        <div class="perfil-row"><strong>Mensaje al cliente:</strong>"Tener deudas no significa que no puedas comprar. Habicredit evalúa tu capacidad de pago total — pueden trabajarlo."</div>
+      </div>
+    </div>
+
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(3)">← Anterior</button><button class="btn btn-next" onclick="goTo(5)">Siguiente →</button></div>
+  </div>
+
+  <!-- 5 FUENTES -->
+  <div class="section" id="sec-5">
+    <div class="sec-title">Fuentes de <span class="hl">recursos</span> que Habicredit combina</div>
+    <p class="sec-lead">Habicredit no se limita al crédito bancario. Puede estructurar el pago combinando múltiples fuentes.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0;">
+      <div class="card" style="margin-bottom:0;padding:18px 20px;"><div style="font-size:24px;margin-bottom:8px;">🏦</div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Crédito bancario</div><div style="font-size:13px;color:var(--lavender);">La fuente principal — hasta el 70% del valor del inmueble</div></div>
+      <div class="card" style="margin-bottom:0;padding:18px 20px;"><div style="font-size:24px;margin-bottom:8px;">📋</div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Cesantías</div><div style="font-size:13px;color:var(--lavender);">Para cuota inicial o abono a capital</div></div>
+      <div class="card" style="margin-bottom:0;padding:18px 20px;"><div style="font-size:24px;margin-bottom:8px;">💳</div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Cuenta AFC</div><div style="font-size:13px;color:var(--lavender);">Ahorro de largo plazo con beneficio tributario</div></div>
+      <div class="card" style="margin-bottom:0;padding:18px 20px;"><div style="font-size:24px;margin-bottom:8px;">💵</div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Recursos propios</div><div style="font-size:13px;color:var(--lavender);">Ahorros directos del cliente</div></div>
+      <div class="card" style="margin-bottom:0;padding:18px 20px;"><div style="font-size:24px;margin-bottom:8px;">🏛</div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Subsidio Mi Casa Ya</div><div style="font-size:13px;color:var(--lavender);">Para VIS/VIP — hasta $50M del gobierno</div></div>
+      <div class="card" style="margin-bottom:0;padding:18px 20px;"><div style="font-size:24px;margin-bottom:8px;">🤝</div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">Cajas de compensación</div><div style="font-size:13px;color:var(--lavender);">Comfama, Compensar, etc. — según afiliación del empleador</div></div>
+    </div>
+    <div class="alert"><div class="alert-icon">💡</div><div class="alert-text">Habicredit es tu aliado — no un servicio separado. El Broker que integra Habicredit en el perfilamiento cierra más ventas porque elimina el principal miedo del comprador.</div></div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(4)">← Anterior</button><button class="btn btn-next" onclick="goTo(6)">Ir al Quiz ✓</button></div>
+  </div>
+
+  <!-- 6 QUIZ -->
+  <div class="section" id="sec-6">
+    <div class="sec-title">Verificación de <span class="hl">aprendizaje</span></div>
+    <p class="sec-lead">5 preguntas con situaciones reales de manejo de objeciones.</p>
+
+    <div class="quiz-q" id="q1"><div class="quiz-q-num">Pregunta 1 de 5</div><div class="quiz-q-text">¿Con cuántos bancos trabaja Habicredit simultáneamente?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q1','A','wrong')"><div class="opt-lt">A</div>3 bancos.</div><div class="quiz-opt" onclick="answer('q1','B','wrong')"><div class="opt-lt">B</div>5 bancos.</div><div class="quiz-opt" onclick="answer('q1','C','correct')"><div class="opt-lt">C</div>8 bancos aliados.</div><div class="quiz-opt" onclick="answer('q1','D','wrong')"><div class="opt-lt">D</div>Todos los bancos del país.</div></div><div class="quiz-fb correct" id="q1-correct">✅ <strong>Correcto.</strong> 8 bancos: Bancolombia, Davivienda, BBVA, Banco de Bogotá, Colpatria, Caja Honor, AV Villas y Ban100.</div><div class="quiz-fb wrong" id="q1-wrong">❌ <strong>Incorrecto.</strong> La respuesta es C — 8 bancos aliados. Esta cifra es importante porque es parte de tu argumento de venta: "trabajamos con 8 bancos al mismo tiempo."</div></div>
+
+    <div class="quiz-q" id="q2"><div class="quiz-q-num">Pregunta 2 de 5</div><div class="quiz-q-text">Un cliente dice: "Me encantó el apartamento pero primero necesito que el banco me apruebe el crédito y después compro." ¿Cuál es la respuesta correcta?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q2','A','wrong')"><div class="opt-lt">A</div>"Claro, cuando tengas la aprobación me avisas y agendamos de nuevo."</div><div class="quiz-opt" onclick="answer('q2','B','correct')"><div class="opt-lt">B</div>"Hagamos la oferta hoy y arrancamos el crédito con Habicredit al mismo tiempo — en 6 semanas tienes la aprobación."</div><div class="quiz-opt" onclick="answer('q2','C','wrong')"><div class="opt-lt">C</div>"El crédito hipotecario tarda mucho — mejor busques otra opción de pago."</div><div class="quiz-opt" onclick="answer('q2','D','wrong')"><div class="opt-lt">D</div>"Sin crédito aprobado no podemos hacer la oferta."</div></div><div class="quiz-fb correct" id="q2-correct">✅ <strong>Correcto.</strong> El crédito no debe ser un bloqueador. La oferta y el proceso de crédito pueden correr en paralelo. Eso es lo que hace Habicredit.</div><div class="quiz-fb wrong" id="q2-wrong">❌ <strong>Incorrecto.</strong> La respuesta es B. Nunca dejes que el crédito bloquee la venta — oferta y crédito pueden correr en paralelo con Habicredit.</div></div>
+
+    <div class="quiz-q" id="q3"><div class="quiz-q-num">Pregunta 3 de 5</div><div class="quiz-q-text">¿Cuándo debes llenar el formulario de Cero Goles?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q3','A','wrong')"><div class="opt-lt">A</div>Cuando el cliente te lo pida.</div><div class="quiz-opt" onclick="answer('q3','B','wrong')"><div class="opt-lt">B</div>Al día siguiente del Separado.</div><div class="quiz-opt" onclick="answer('q3','C','correct')"><div class="opt-lt">C</div>El mismo día del Separado — inmediatamente.</div><div class="quiz-opt" onclick="answer('q3','D','wrong')"><div class="opt-lt">D</div>Una semana después de la oferta aceptada.</div></div><div class="quiz-fb correct" id="q3-correct">✅ <strong>Correcto.</strong> El mismo día del Separado. Las fechas de promesa ya están pactadas — cada día de demora en Cero Goles es un día menos para cumplir.</div><div class="quiz-fb wrong" id="q3-wrong">❌ <strong>Incorrecto.</strong> La respuesta es C — el mismo día. Cada día de demora en activar Cero Goles reduce el tiempo disponible para cumplir las fechas del proceso.</div></div>
+
+    <div class="quiz-q" id="q4"><div class="quiz-q-num">Pregunta 4 de 5</div><div class="quiz-q-text">Un cliente tiene deudas activas con tarjetas de crédito. ¿Qué le dices?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q4','A','wrong')"><div class="opt-lt">A</div>"Lo siento, con deudas activas no puedes aplicar a un crédito hipotecario."</div><div class="quiz-opt" onclick="answer('q4','B','wrong')"><div class="opt-lt">B</div>"Primero paga todas tus deudas y después volvemos a hablar."</div><div class="quiz-opt" onclick="answer('q4','C','correct')"><div class="opt-lt">C</div>"Tener deudas no significa que no puedas comprar. Habicredit evalúa tu capacidad de pago total — déjalos analizarlo."</div><div class="quiz-opt" onclick="answer('q4','D','wrong')"><div class="opt-lt">D</div>"No te preocupes, las deudas no afectan el crédito hipotecario."</div></div><div class="quiz-fb correct" id="q4-correct">✅ <strong>Correcto.</strong> Las deudas no son un rechazo automático. Si los ingresos son suficientes y las deudas no superan el 30–35% del ingreso, puede calificar. Habicredit hace el análisis.</div><div class="quiz-fb wrong" id="q4-wrong">❌ <strong>Incorrecto.</strong> La respuesta es C. No descartes al cliente — Habicredit evalúa si la relación ingreso/deuda permite acceder al crédito.</div></div>
+
+    <div class="quiz-q" id="q5"><div class="quiz-q-num">Pregunta 5 de 5</div><div class="quiz-q-text">¿Cuánto le cuesta Habicredit al cliente comprador?</div><div class="quiz-opts"><div class="quiz-opt" onclick="answer('q5','A','wrong')"><div class="opt-lt">A</div>El 1% del valor del crédito.</div><div class="quiz-opt" onclick="answer('q5','B','wrong')"><div class="opt-lt">B</div>Una tarifa fija de $500.000.</div><div class="quiz-opt" onclick="answer('q5','C','correct')"><div class="opt-lt">C</div>Nada — Habicredit es completamente gratuito para el comprador.</div><div class="quiz-opt" onclick="answer('q5','D','wrong')"><div class="opt-lt">D</div>El mismo porcentaje que cobra un banco tradicional.</div></div><div class="quiz-fb correct" id="q5-correct">✅ <strong>Correcto.</strong> Habicredit es gratuito para el comprador. Esto es un argumento poderoso: gestión de crédito con 8 bancos sin costo adicional para el cliente.</div><div class="quiz-fb wrong" id="q5-wrong">❌ <strong>Incorrecto.</strong> La respuesta es C. Habicredit no cobra nada al cliente — es una ventaja diferencial importante que debes mencionar.</div></div>
+
+    <div class="score-box" id="score-box"><div class="score-num" id="score-num">0/5</div><div class="score-lbl">respuestas correctas</div><div class="score-msg" id="score-msg"></div></div>
+    <div class="nav-btns"><button class="btn btn-prev" onclick="goTo(5)">← Anterior</button><button class="btn btn-next" onclick="resetAll()" style="background:linear-gradient(90deg,#F5D547,#F5A623);color:#160A2E;">↺ Reiniciar módulo</button></div>
+  </div>
+</div>
+
+<button class="script-toggle" onclick="toggleScript()">🎙 Guión de narración</button>
+<div class="script-panel" id="script-panel">
+  <h4>Guión · Módulo 4 — Habicredit</h4>
+  <p><span class="t">[00:00–00:30]</span>¿Cuántas ventas han perdido porque el cliente dijo "primero necesito conseguir el crédito"? [pausa] Eso no debería pasar nunca más después de este módulo. Habicredit existe exactamente para eso.</p>
+  <p><span class="t">[00:30–02:00]</span>Habicredit no es un banco — es el intermediario especializado de Habi que trabaja con 8 bancos aliados. Reduce el proceso de 6 meses a 6 semanas, y es completamente gratuito para el cliente. [mostrar las 3 tarjetas y la frase de cierre]</p>
+  <p><span class="t">[02:00–03:30]</span>Hay 4 momentos clave para mencionarlo. [mostrar los 4 momentos — leer el ejemplo de conversación]</p>
+  <p><span class="t">[03:30–05:30]</span>Cero Goles es el formulario que activan el mismo día del Separado. [mostrar los 4 pasos — enfatizar la urgencia]</p>
+  <p><span class="t">[05:30–07:30]</span>4 perfiles de clientes — cada uno tiene su proceso. [abrir cada perfil y leer los tips]</p>
+  <p><span class="t">[07:30–09:00]</span>Y estas son las fuentes que Habicredit puede combinar. [mostrar las 6 tarjetas]</p>
+  <p><span class="t">[09:00–fin]</span>Quiz final. ¡Adelante!</p>
+</div>
+
+<script>
+  const secs=document.querySelectorAll('.section'),tabs=document.querySelectorAll('.tab-btn');
+  let cur=0,scores={},correctCount=0;
+  function goTo(i){secs[cur].classList.remove('active');tabs[cur].classList.remove('active');cur=i;secs[cur].classList.add('active');tabs[cur].classList.add('active');updateProg();window.scrollTo({top:0,behavior:'smooth'});}
+  function updateProg(){const p=Math.round((cur/(secs.length-1))*100);document.getElementById('prog-fill').style.width=p+'%';document.getElementById('prog-pct').textContent=p+'%';document.getElementById('prog-label').textContent='Sección '+(cur+1)+' de '+secs.length;}
+  function answer(qId,choice,result){if(scores[qId])return;scores[qId]=result;const q=document.getElementById(qId);q.querySelectorAll('.quiz-opt').forEach(o=>{o.style.pointerEvents='none';if(o.textContent.trim()[0]===choice)o.classList.add(result);});document.getElementById(qId+'-'+result).classList.add('show');if(result==='correct')correctCount++;if(Object.keys(scores).length===5)showScore();}
+  function showScore(){document.getElementById('score-num').textContent=correctCount+'/5';const m=['Repasa el módulo antes de continuar.','Buen intento — revisa las respuestas falladas.','Buen resultado. Revisa los puntos clave.','¡Casi perfecto! Sabes usar Habicredit.','¡Perfecto! Habicredit es ahora tu herramienta de cierre.'];document.getElementById('score-msg').textContent=m[correctCount]||m[4];document.getElementById('score-box').classList.add('show');}
+  function resetAll(){scores={};correctCount=0;document.querySelectorAll('.quiz-opt').forEach(o=>{o.classList.remove('correct','wrong');o.style.pointerEvents='';});document.querySelectorAll('.quiz-fb').forEach(f=>f.classList.remove('show'));document.getElementById('score-box').classList.remove('show');goTo(0);}
+  function togglePerfil(id){document.getElementById(id).classList.toggle('show');}
+  function toggleScript(){document.getElementById('script-panel').classList.toggle('show');}
+  updateProg();
+</script>
+</body>
+</html>
